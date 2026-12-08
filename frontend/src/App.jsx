@@ -117,7 +117,7 @@ function App() {
 
         <div className="live-status">
           <span className="status-dot"></span>
-          API CONNECTED
+          STATIC RESEARCH DATA
         </div>
       </header>
 
@@ -247,11 +247,12 @@ function App() {
 
             <div className="data-badge">
               <span className="status-dot"></span>
-              STATIC CSV DATA
+              STATIC DATASET
             </div>
           </div>
 
           <div className="explorer-grid">
+            {/* LEAFLET MAP */}
             <div className="map-card">
               <div className="card-heading">
                 <div>
@@ -321,11 +322,11 @@ function App() {
               </div>
             </div>
 
+            {/* SELECTED CLUSTER AND TOP CLUSTERS */}
             <div className="side-panel">
               <div className="panel-card selected-card">
                 <div className="eyebrow">SELECTED CLUSTER</div>
-
-                {selectedCluster ? (
+                                {selectedCluster ? (
                   <>
                     <h3>Cluster {selectedCluster.cluster}</h3>
 
@@ -643,5 +644,4 @@ function ResearchCard({ number, title, text }) {
     </div>
   );
 }
-
 export default App;
