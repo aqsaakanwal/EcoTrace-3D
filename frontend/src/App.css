@@ -19,6 +19,7 @@ html {
 body {
   margin: 0;
   min-width: 320px;
+  overflow-x: hidden;
   background:
     radial-gradient(circle at 80% 0%, #102a36 0%, transparent 30%),
     #07111f;
@@ -132,7 +133,7 @@ main {
   grid-template-columns: 1.2fr 0.8fr;
   align-items: center;
   gap: 40px;
-  padding: 65px 0;
+  padding: 48px 0 58px;
   overflow: hidden;
 }
 
@@ -738,6 +739,10 @@ tr:hover td {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .hero {
+    min-height: 420px;
+  }
 }
 
 @media (max-width: 700px) {
@@ -756,7 +761,9 @@ tr:hover td {
 
   .hero {
     grid-template-columns: 1fr;
-    padding: 55px 0;
+    min-height: auto;
+    gap: 24px;
+    padding: 38px 0 48px;
   }
 
   .hero-visual {
