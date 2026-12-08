@@ -1,18 +1,40 @@
 
-import { useEffect, useMemo, useState, Suspense } from "react";
+import { useMemo, useState, Suspense, useEffect } from "react";
 import { Canvas, useLoader } from "@react-three/fiber";
-import {
-  OrbitControls,
-  Stars,
-  Html,
-  Line,
-} from "@react-three/drei";
+import { OrbitControls, Stars, Html, Line } from "@react-three/drei";
 import * as THREE from "three";
-
-const API = "http://127.0.0.1:5000/api";
 
 const EARTH_TEXTURE =
   "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg";
+
+// Static cluster data for Vercel deployment
+const STATIC_CLUSTERS = [
+  { cluster: 0, observations: 239, unique_species: 87, unique_observers: 5, center_latitude: 34.2009, center_longitude: 73.0670 },
+  { cluster: 6, observations: 166, unique_species: 118, unique_observers: 38, center_latitude: 33.7407, center_longitude: 73.0130 },
+  { cluster: 7, observations: 73, unique_species: 45, unique_observers: 24, center_latitude: 24.9159, center_longitude: 67.1055 },
+  { cluster: 19, observations: 70, unique_species: 51, unique_observers: 1, center_latitude: 32.9093, center_longitude: 74.2343 },
+  { cluster: 12, observations: 66, unique_species: 51, unique_observers: 10, center_latitude: 34.0075, center_longitude: 71.4273 },
+  { cluster: 2, observations: 49, unique_species: 39, unique_observers: 13, center_latitude: 31.5188, center_longitude: 74.3324 },
+  { cluster: 13, observations: 44, unique_species: 31, unique_observers: 1, center_latitude: 26.4512, center_longitude: 65.6795 },
+  { cluster: 3, observations: 38, unique_species: 28, unique_observers: 3, center_latitude: 34.7877, center_longitude: 72.3573 },
+  { cluster: 1, observations: 32, unique_species: 25, unique_observers: 2, center_latitude: 34.6616, center_longitude: 71.9609 },
+  { cluster: 18, observations: 26, unique_species: 19, unique_observers: 3, center_latitude: 33.9735, center_longitude: 73.3114 },
+  { cluster: 14, observations: 18, unique_species: 14, unique_observers: 1, center_latitude: 32.4763, center_longitude: 74.6440 },
+  { cluster: 24, observations: 14, unique_species: 11, unique_observers: 4, center_latitude: 24.4848, center_longitude: 70.8141 },
+  { cluster: 11, observations: 13, unique_species: 13, unique_observers: 1, center_latitude: 33.4485, center_longitude: 73.7788 },
+  { cluster: 23, observations: 11, unique_species: 4, unique_observers: 10, center_latitude: 25.4170, center_longitude: 68.2699 },
+  { cluster: 9, observations: 11, unique_species: 9, unique_observers: 3, center_latitude: 25.0238, center_longitude: 68.0650 },
+  { cluster: 20, observations: 10, unique_species: 5, unique_observers: 1, center_latitude: 32.6712, center_longitude: 74.4755 },
+  { cluster: 5, observations: 7, unique_species: 5, unique_observers: 1, center_latitude: 32.8098, center_longitude: 73.3008 },
+  { cluster: 16, observations: 7, unique_species: 7, unique_observers: 2, center_latitude: 34.4592, center_longitude: 73.2536 },
+  { cluster: 17, observations: 7, unique_species: 7, unique_observers: 2, center_latitude: 33.0135, center_longitude: 73.9511 },
+  { cluster: 8, observations: 6, unique_species: 4, unique_observers: 1, center_latitude: 34.6547, center_longitude: 72.6798 },
+  { cluster: 4, observations: 6, unique_species: 6, unique_observers: 1, center_latitude: 33.8619, center_longitude: 73.6733 },
+  { cluster: 15, observations: 5, unique_species: 5, unique_observers: 1, center_latitude: 30.0386, center_longitude: 72.3522 },
+  { cluster: 10, observations: 5, unique_species: 5, unique_observers: 2, center_latitude: 32.5587, center_longitude: 72.0272 },
+  { cluster: 22, observations: 5, unique_species: 5, unique_observers: 1, center_latitude: 28.6420, center_longitude: 70.6546 },
+  { cluster: 21, observations: 5, unique_species: 5, unique_observers: 1, center_latitude: 33.2149, center_longitude: 72.6004 },
+];
 
 // Convert latitude and longitude to 3D globe position
 function getPosition(lat, lon, radius = 2.025) {
@@ -121,10 +143,7 @@ function ClusterPoints({ clusters, selected, onSelect }) {
 
         const size = Math.max(
           0.025,
-          Math.min(
-            0.07,
-            Number(cluster.observations) / 4000
-          )
+          Math.min(0.07, Number(cluster.observations) / 4000)
         );
 
         const isSelected =
@@ -139,7 +158,6 @@ function ClusterPoints({ clusters, selected, onSelect }) {
               onSelect(cluster);
             }}
           >
-            {/* Main marker */}
             <mesh>
               <sphereGeometry args={[size, 20, 20]} />
               <meshBasicMaterial
@@ -147,7 +165,6 @@ function ClusterPoints({ clusters, selected, onSelect }) {
               />
             </mesh>
 
-            {/* Glow layer */}
             <mesh>
               <sphereGeometry args={[size * 2.5, 16, 16]} />
               <meshBasicMaterial
@@ -157,7 +174,6 @@ function ClusterPoints({ clusters, selected, onSelect }) {
               />
             </mesh>
 
-            {/* Larger invisible clickable area */}
             <mesh>
               <sphereGeometry args={[size * 4, 12, 12]} />
               <meshBasicMaterial
@@ -212,7 +228,6 @@ function EarthScene({ clusters, selected, onSelect }) {
       </Suspense>
 
       <Atmosphere />
-
       <PakistanOutline />
 
       <ClusterPoints
@@ -241,33 +256,9 @@ function EarthScene({ clusters, selected, onSelect }) {
   );
 }
 
-// Main component
+// Main component - static data, no localhost API
 export default function Globe3D() {
-  const [clusters, setClusters] = useState([]);
-  const [selected, setSelected] = useState(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    fetch(`${API}/clusters`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("API request failed");
-        }
-
-        return response.json();
-      })
-      .then((data) => {
-        setClusters(data);
-
-        if (data.length > 0) {
-          setSelected(data[0]);
-        }
-      })
-      .catch((err) => {
-        console.error(err);
-        setError("Unable to load cluster data");
-      });
-  }, []);
+  const [selected, setSelected] = useState(STATIC_CLUSTERS[0]);
 
   return (
     <div>
@@ -280,7 +271,7 @@ export default function Globe3D() {
           dpr={[1, 2]}
         >
           <EarthScene
-            clusters={clusters}
+            clusters={STATIC_CLUSTERS}
             selected={selected}
             onSelect={setSelected}
           />
@@ -288,31 +279,18 @@ export default function Globe3D() {
 
         <div className="globe3d-label">
           <span>● RESEARCH DATA VISUALIZATION</span>
-
           <h3>Digital Nature Footprints</h3>
-
-          <p>
-            {clusters.length} Spatial Observation Clusters
-          </p>
+          <p>{STATIC_CLUSTERS.length} Spatial Observation Clusters</p>
         </div>
-
-        {error && (
-          <div className="globe-error">
-            {error}
-          </div>
-        )}
       </div>
 
-      {/* Selected cluster details */}
       {selected && (
         <div className="globe-cluster-card">
           <div className="globe-card-label">
             SELECTED OBSERVATION CLUSTER
           </div>
 
-          <h3>
-            Cluster #{selected.cluster}
-          </h3>
+          <h3>Cluster #{selected.cluster}</h3>
 
           <div className="globe-card-stats">
             <div>
@@ -332,11 +310,9 @@ export default function Globe3D() {
           </div>
 
           <div className="globe-coordinates">
-            Latitude:{" "}
-            {Number(selected.center_latitude).toFixed(4)}
+            Latitude: {Number(selected.center_latitude).toFixed(4)}
             {" | "}
-            Longitude:{" "}
-            {Number(selected.center_longitude).toFixed(4)}
+            Longitude: {Number(selected.center_longitude).toFixed(4)}
           </div>
         </div>
       )}
