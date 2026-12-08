@@ -19,7 +19,7 @@
 | Resource | Link |
 |---|---|
 | GitHub Repository | [EcoTrace 3D](https://github.com/aqsaakanwal/EcoTrace-3D) |
-| Live Demo | [EcoTrace 3D](https://ecotrace-3d-deploy.vercel.app/?utm_source=chatgpt.com) |
+| Live Demo | [EcoTrace 3D][(https://ecotrace-3d-deploy.vercel.app/?utm_source=chatgpt.com)](https://ecotrace-3d-live.vercel.app/) |
 | Data Source | [iNaturalist](https://www.inaturalist.org/) |
 | API Documentation | [iNaturalist API](https://api.inaturalist.org/v1/docs/) |
 
